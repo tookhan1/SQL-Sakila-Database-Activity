@@ -36,3 +36,48 @@ SELECT
 FROM actor
 WHERE last_name LIKE '%son%'
 ORDER BY first_name ASC;
+```
+* Returns **9 actors** whose last name contains `"son"` (`Albert Johansson`, `Angela Hudson`, `Bette Nicholson`, `Christian Neeson`, `Jayne Neeson`, `Matthew Johansson`, `Meryl Gibson`, `Ray Johansson`, and `Will Wilson`).
+
+---
+
+### 2. Catalog & Reference Table Cardinality (Q4–Q7)
+```sql
+SELECT
+    COUNT(last_name) AS total_last_names,
+    COUNT(DISTINCT last_name) AS distinct_last_names
+FROM actor;
+```
+* **Actor Surnames:** Out of **200** actor records, there are **121** distinct last names, showing significant surname overlap across the cast table.
+* **Geography & Languages:** The `country` table spans **109** distinct countries, and the `language` table contains **6** languages (`English`, `French`, `German`, `Italian`, `Japanese`, `Mandarin`).
+
+---
+
+### 3. Customer Revenue & Average Transaction Size (Q8–Q9)
+Joining `payment` (`p`) to `customer` (`c`) on `customer_id` connects individual rental transactions to customer profiles. Grouping by `c.customer_id` alongside first and last name ensures customers who share a name are never merged together.
+
+```sql
+SELECT
+    c.first_name,
+    c.last_name,
+    ROUND(SUM(p.amount), 2) AS total_spent
+FROM payment AS p
+INNER JOIN customer AS c
+    ON p.customer_id = c.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY total_spent DESC
+LIMIT 5;
+```
+
+| Rank | First Name | Last Name | Total Spent |
+| :--- | :--- | :--- | :--- |
+| **1** | KARL | SEAL | **$221.55** |
+| **2** | ELEANOR | HUNT | **$216.54** |
+| **3** | CLARA | SHAW | **$195.58** |
+| **4 (tie)** | MARION | SNYDER | **$194.61** |
+| **4 (tie)** | RHONDA | KENNEDY | **$194.61** |
+
+---
+
+## Repository Files
+* `sakila_database_queries.sql` — Full MySQL script containing all 9 questions, step-by-step analytical notes, and inline query outputs.
