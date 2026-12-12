@@ -1,146 +1,158 @@
+-- ============================================================================
+-- Sakila Sample Database: Exploratory SQL Queries
+-- Tool: MySQL Workbench
+-- Note: Query outputs are documented inline below each statement.
+-- ============================================================================
 
--- Sakila Database - Context
+-- Q1: Which actors have the first name "Scarlett"?
+SELECT
+    actor_id,
+    first_name,
+    last_name
+FROM actor
+WHERE first_name = 'SCARLETT';
 
--- We are going to run through a series of queries from the Sakila sample database in MySQL Workbench. Results will be shown below queries. 
--- Added Active Notes to certain questions to show my logic and process. 
-
--- Q1 - Which actors have the first name "Scarlett"?
-
-Select * from actor
-where first_name = 'scarlett';
-
--- actor_id, first_name, last_name
--- '81', 'SCARLETT', 'DAMON'
--- '124', 'SCARLETT', 'BENING'
-
-
--- Q2 - Which actors have last names that contain the word "son"?
-
-Select * from actor
-where last_name like '%son%'
-order by first_name asc;
-
--- # actor_id, first_name, last_name
--- '146', 'ALBERT', 'JOHANSSON'
--- '65', 'ANGELA', 'HUDSON'
--- '6', 'BETTE', 'NICHOLSON'
--- '61', 'CHRISTIAN', 'NEESON'
--- '62', 'JAYNE', 'NEESON'
--- '8', 'MATTHEW', 'JOHANSSON'
--- '154', 'MERYL', 'GIBSON'
--- '64', 'RAY', 'JOHANSSON'
--- '168', 'WILL', 'WILSON'
+-- Output:
+-- actor_id | first_name | last_name
+-- 81       | SCARLETT   | DAMON
+-- 124      | SCARLETT   | BENING
 
 
--- Q3 - Return the full names (first and last) of actors with "son" in their last name, ordered by the first name?
+-- Q2: Which actors have last names that contain the substring "son"?
+SELECT
+    actor_id,
+    first_name,
+    last_name
+FROM actor
+WHERE last_name LIKE '%son%'
+ORDER BY first_name ASC;
 
-Select first_name,last_name, concat(first_name,' ',last_name) as fullname
-from actor
-where last_name like '%son%'
-order by first_name;
-
---  first_name, last_name, fullname
--- 'ALBERT', 'JOHANSSON', 'ALBERT JOHANSSON'
--- 'ANGELA', 'HUDSON', 'ANGELA HUDSON'
--- 'BETTE', 'NICHOLSON', 'BETTE NICHOLSON'
--- 'CHRISTIAN', 'NEESON', 'CHRISTIAN NEESON'
--- 'JAYNE', 'NEESON', 'JAYNE NEESON'
--- 'MATTHEW', 'JOHANSSON', 'MATTHEW JOHANSSON'
--- 'MERYL', 'GIBSON', 'MERYL GIBSON'
--- 'RAY', 'JOHANSSON', 'RAY JOHANSSON'
--- 'WILL', 'WILSON', 'WILL WILSON'
-
-
--- Q4 - In total, how many last names occur in the "actor" table?
-
-Select count(last_name) from actor;
-
--- count(last_name)
--- '200'
-
--- Q5 - How many distinct last names occur in the "actor" table?
-
-Select count(distinct last_name) from actor;
-
--- count(distinct last_name)
--- '121'
-
--- Q6 - How many distinct country names are there?
-
-Select count(distinct country) from country;
-
--- count(distinct country)
--- '109'
+-- Output:
+-- actor_id | first_name | last_name
+-- 146      | ALBERT     | JOHANSSON
+-- 65       | ANGELA     | HUDSON
+-- 6        | BETTE      | NICHOLSON
+-- 61       | CHRISTIAN  | NEESON
+-- 62       | JAYNE      | NEESON
+-- 8        | MATTHEW    | JOHANSSON
+-- 154      | MERYL      | GIBSON
+-- 64       | RAY        | JOHANSSON
+-- 168      | WILL       | WILSON
 
 
--- Q7 - What are the names of all the languages in the language table, sorted alphabetically?
+-- Q3: Return the first, last, and full names of actors with "son" in their
+--     last name, sorted alphabetically by first name.
+SELECT
+    first_name,
+    last_name,
+    CONCAT(first_name, ' ', last_name) AS full_name
+FROM actor
+WHERE last_name LIKE '%son%'
+ORDER BY first_name ASC;
 
-Select * from language
-order by name asc;
-
--- language_id, name
--- '1', 'English'
--- '5', 'French'
--- '6', 'German'
--- '2', 'Italian'
--- '3', 'Japanese'
--- '4', 'Mandarin'
-
-
--- Q8 - What is the sum of all payment amounts and the average payment amount per customer?
-
--- Active Notes Below:
-
--- Since the customers info is separate from their payment info, I'll need to join the two tables. 
--- My first step is to write queuries to see what columns are similar for table payment and table customer.
-
-Select * from payment;
-
-Select * from customer;
-
--- customer_id is the common column, so I'll write a query that connects both customer_id columns into one query. 
-
--- Select first and last names to identify all unique names, as well as the requried information of the sum of the amounts and average of the amounts.
--- The only additional information we need to join is just customer_id so I chose an inner join query to just take the neccessary information from the customer table.
--- Once a connected payment's customer_id and customer's customer_id, I finished the query by grouping and ordering by alphabetical order. 
--- Limited it to 10 rows for brevity sake
-
-Select c.first_name, c.last_name, sum(p.amount), avg(p.amount)
-from payment p
-inner join customer c
-on p.customer_id = c.customer_id
-group by 1,2
-order by c.first_name, c.last_name
-limit 10;
-
--- first_name, last_name, sum(p.amount), avg(p.amount)
--- 'AARON', 'SELBY', '110.76', '4.615000'
--- 'ADAM', 'GOOCH', '101.78', '4.626364'
--- 'ADRIAN', 'CLARY', '74.81', '3.937368'
--- 'AGNES', 'BISHOP', '98.77', '4.294348'
--- 'ALAN', 'KAHN', '124.74', '4.797692'
--- 'ALBERT', 'CROUSE', '99.77', '4.337826'
--- 'ALBERTO', 'HENNING', '66.79', '3.180476'
--- 'ALEX', 'GRESHAM', '151.67', '4.596061'
--- 'ALEXANDER', 'FENNELL', '151.64', '4.212222'
--- 'ALFRED', 'CASILLAS', '120.74', '4.643846'
+-- Output:
+-- first_name | last_name | full_name
+-- ALBERT     | JOHANSSON | ALBERT JOHANSSON
+-- ANGELA     | HUDSON    | ANGELA HUDSON
+-- BETTE      | NICHOLSON | BETTE NICHOLSON
+-- CHRISTIAN  | NEESON    | CHRISTIAN NEESON
+-- JAYNE      | NEESON    | JAYNE NEESON
+-- MATTHEW    | JOHANSSON | MATTHEW JOHANSSON
+-- MERYL      | GIBSON    | MERYL GIBSON
+-- RAY        | JOHANSSON | RAY JOHANSSON
+-- WILL       | WILSON    | WILL WILSON
 
 
--- Q9 - List the 5 customers who have paid the highest amounts?
+-- Q4: How many total last name entries occur in the "actor" table?
+SELECT
+    COUNT(last_name) AS total_last_names
+FROM actor;
 
-Select c.first_name, c.last_name, sum(p.amount)
-from payment p
-inner join customer c
-on p.customer_id = c.customer_id
-group by 1,2
-order by sum(p.amount) desc
-limit 5;
+-- Output: 200
 
 
--- first_name, last_name, sum(p.amount)
--- 'KARL', 'SEAL', '221.55'
--- 'ELEANOR', 'HUNT', '216.54'
--- 'CLARA', 'SHAW', '195.58'
--- 'MARION', 'SNYDER', '194.61'
--- 'RHONDA', 'KENNEDY', '194.61'
+-- Q5: How many distinct last names occur in the "actor" table?
+SELECT
+    COUNT(DISTINCT last_name) AS distinct_last_names
+FROM actor;
 
+-- Output: 121
+
+
+-- Q6: How many distinct countries are listed in the "country" table?
+SELECT
+    COUNT(DISTINCT country) AS distinct_countries
+FROM country;
+
+-- Output: 109
+
+
+-- Q7: List all languages in the "language" table, sorted alphabetically.
+SELECT
+    language_id,
+    name
+FROM language
+ORDER BY name ASC;
+
+-- Output:
+-- language_id | name
+-- 1           | English
+-- 5           | French
+-- 6           | German
+-- 2           | Italian
+-- 3           | Japanese
+-- 4           | Mandarin
+
+
+-- Q8: What is the total payment amount and average payment per customer?
+-- Step 1 (Schema check): Inspect payment and customer tables for a shared join key.
+-- SELECT * FROM payment LIMIT 5;
+-- SELECT * FROM customer LIMIT 5;
+
+-- Step 2: Join payment and customer on customer_id, group by primary key to avoid
+-- merging customers who share a name, and return the first 10 alphabetical records.
+SELECT
+    c.first_name,
+    c.last_name,
+    ROUND(SUM(p.amount), 2) AS total_spent,
+    ROUND(AVG(p.amount), 2) AS avg_payment
+FROM payment AS p
+INNER JOIN customer AS c
+    ON p.customer_id = c.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY c.first_name ASC, c.last_name ASC
+LIMIT 10;
+
+-- Output (First 10 Alphabetical Customers):
+-- first_name | last_name | total_spent | avg_payment
+-- AARON      | SELBY     | 110.76      | 4.62
+-- ADAM       | GOOCH     | 101.78      | 4.63
+-- ADRIAN     | CLARY     | 74.81       | 3.94
+-- AGNES      | BISHOP    | 98.77       | 4.29
+-- ALAN       | KAHN      | 124.74      | 4.80
+-- ALBERT     | CROUSE    | 99.77       | 4.34
+-- ALBERTO    | HENNING   | 66.79       | 3.18
+-- ALEX       | GRESHAM   | 151.67      | 4.60
+-- ALEXANDER  | FENNELL   | 151.64      | 4.21
+-- ALFRED     | CASILLAS  | 120.74      | 4.64
+
+
+-- Q9: List the top 5 customers by total payment amount.
+SELECT
+    c.first_name,
+    c.last_name,
+    ROUND(SUM(p.amount), 2) AS total_spent
+FROM payment AS p
+INNER JOIN customer AS c
+    ON p.customer_id = c.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY total_spent DESC
+LIMIT 5;
+
+-- Output:
+-- first_name | last_name | total_spent
+-- KARL       | SEAL      | 221.55
+-- ELEANOR    | HUNT      | 216.54
+-- CLARA      | SHAW      | 195.58
+-- MARION     | SNYDER    | 194.61
+-- RHONDA     | KENNEDY   | 194.61
